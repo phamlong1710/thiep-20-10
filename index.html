@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Thiệp 20/10 - From Long to Phạm Yến Nhi</title>
+  <style>
+    :root{
+      --accent: #ff6fa3;
+      --bg-pink: #ff6fa3;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;background:var(--bg-pink);display:flex;align-items:center;justify-content:center;overflow:hidden}
+
+    .scene{width:360px;max-width:92vw;height:260px;perspective:1200px;display:flex;align-items:center;justify-content:center}
+    .card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.2,.9,.2,1);cursor:pointer}
+    .card.open{transform:rotateY(180deg)}
+    .face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;background-size:cover;background-position:center;box-shadow:0 20px 40px rgba(0,0,0,0.18)}
+    .front{background-image:url('thiep.webp'); transform:translateZ(1px)}
+    .back{background:linear-gradient(180deg,#fff0f5,#fff6fb); transform:rotateY(180deg); display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+
+    #typed{color:#7b2f4a;font-size:16px;line-height:1.6;text-align:center;max-width:88%;min-height:92px}
+    .signature{margin-top:12px;color:#c2185b;font-weight:600}
+
+    .floating{pointer-events:none;position:fixed;inset:0;z-index:40;overflow:hidden}
+    .emo{position:absolute;font-size:22px;will-change:transform,opacity}
+
+    .sparkle{position:fixed;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,0.95);box-shadow:0 0 10px 4px rgba(255,255,255,0.9);opacity:0;pointer-events:none}
+
+    .hint{position:absolute;bottom:-36px;left:50%;transform:translateX(-50%);color:white;font-weight:700;letter-spacing:0.2px}
+
+    @media(max-width:420px){
+      .scene{height:220px}
+      #typed{font-size:15px;min-height:80px}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="scene" aria-hidden="false">
+    <div class="card" id="card" role="button" aria-pressed="false" title="Bấm để mở thiệp">
+      <div class="face front" aria-hidden="false"></div>
+      <div class="face back" aria-hidden="true">
+        <div id="typed" aria-live="polite"></div>
+        <div class="signature">— From Long to Phạm Yến Nhi 💖</div>
+      </div>
+    </div>
+    <div class="hint">💌 Bấm vào thiệp để mở nhé!</div>
+  </div>
+
+  <div class="floating" id="floating"></div>
+
+  <audio id="bgMusic" preload="auto" src="hope is the thing.mp3"></audio>
+  <audio id="openSound" preload="auto" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_7b7b602f35.mp3?filename=interface-124464.mp3"></audio>
+
+  <script>
+    const card = document.getElementById('card');
+    const bgMusic = document.getElementById('bgMusic');
+    const openSound = document.getElementById('openSound');
+    const typedEl = document.getElementById('typed');
+    const floating = document.getElementById('floating');
+
+    const message = `Chúc cho bạn có một ngày ngập tràn hoa hồng, quà và những lời chúc nhé!\nHãy luôn tươi tắn, xinh xắn, đáng yêu và ngày càng thành công trên con đường mình chọn!`;
+
+    function typeWithLineBreaks(el, text, speed = 35) {
+      el.innerHTML = '';
+      let i = 0;
+      function step() {
+        if (i <= text.length) {
+          const current = text.slice(0, i).replace(/\n/g, '<br>');
+          el.innerHTML = current;
+          i++;
+          setTimeout(step, speed);
+        }
+      }
+      step();
+    }
+
+    let emojiInterval = null;
+    function spawnEmoji() {
+      const icons = ['💖','🌸','🎁','💐','💝'];
+      const el = document.createElement('div');
+      el.className = 'emo';
+      el.textContent = icons[Math.floor(Math.random()*icons.length)];
+      const size = 14 + Math.random()*28;
+      el.style.fontSize = size + 'px';
+      el.style.left = (Math.random()*90) + 'vw';
+      el.style.top = (100 + Math.random()*40) + 'vh';
+      el.style.opacity = 1;
+      floating.appendChild(el);
+
+      const duration = 3500 + Math.random()*3000;
+      const dx = (Math.random()*160 - 80);
+      const start = performance.now();
+      function animate(now) {
+        const t = now - start;
+        const p = Math.min(1, t/duration);
+        el.style.transform = `translate(${dx*p}px, ${- (p*130)}vh) rotate(${p*360}deg)`;
+        el.style.opacity = 1 - p;
+        if (p < 1) requestAnimationFrame(animate); else el.remove();
+      }
+      requestAnimationFrame(animate);
+    }
+
+    function startEmojis(){
+      if(emojiInterval) clearInterval(emojiInterval);
+      spawnEmoji();
+      emojiInterval = setInterval(spawnEmoji, 350);
+    }
+    function stopEmojis(){
+      if(emojiInterval){ clearInterval(emojiInterval); emojiInterval = null; }
+    }
+
+    let sparkleInterval = null;
+    function spawnSparkle() {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.style.left = Math.random()*100 + 'vw';
+      s.style.top = (80 + Math.random()*20) + 'vh';
+      s.style.opacity = 1;
+      s.style.transform = 'translateY(0)';
+      floating.appendChild(s);
+      s.style.transition = `transform ${1.5 + Math.random()*1.8}s linear, opacity ${1.5 + Math.random()*1.8}s linear`;
+      requestAnimationFrame(()=> {
+        s.style.transform = 'translateY(-90vh) scale(1.4)';
+        s.style.opacity = 0;
+      });
+      setTimeout(()=> s.remove(), 2200);
+    }
+    function startSparkles(){ if(sparkleInterval) clearInterval(sparkleInterval); sparkleInterval = setInterval(spawnSparkle, 220); }
+    function stopSparkles(){ if(sparkleInterval){ clearInterval(sparkleInterval); sparkleInterval = null; } }
+
+    let opened = false;
+    card.addEventListener('click', async (e) => {
+      if(opened) return;
+      opened = true;
+      card.classList.add('open');
+      openSound.currentTime = 0;
+      openSound.play().catch(()=>{});
+      setTimeout(()=>{
+        bgMusic.currentTime = 0;
+        bgMusic.play().catch(()=>{});
+        startEmojis();
+        startSparkles();
+        typeWithLineBreaks(typedEl, message, 35);
+      }, 650);
+    });
+
+    window.addEventListener('click', ()=>{ if(opened){ bgMusic.play().catch(()=>{}); } });
+    window.addEventListener('beforeunload', ()=>{ stopEmojis(); stopSparkles(); if(bgMusic && !bgMusic.paused) bgMusic.pause(); });
+  </script>
+
+</body>
+</html>
